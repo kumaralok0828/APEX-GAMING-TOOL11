@@ -1,19 +1,266 @@
-Build a complete, responsive mobile-first web app named APEX GAMING TOOL for BGMI players using HTML, CSS, and JavaScript.
 
-Target device: iPhone 11.
-Controls: 4 Finger Claw.
-Gyroscope: Full Gyroscope.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>APEX GAMING TOOL</title>
+<style>
+:root{--red:#ff3030;--bg:#090909;--panel:#171717;--muted:#999;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{padding:22px 16px;background:#111;border-bottom:2px solid var(--red);text-align:center}
+header h1{margin:0;color:var(--red);font-size:27px;letter-spacing:2px}
+header p{color:#aaa;font-size:12px;margin:7px 0 0}
+nav{display:flex;overflow-x:auto;gap:8px;padding:12px;background:#101010;position:sticky;top:0;z-index:5}
+button{border:1px solid #393939;background:#202020;color:white;padding:11px 14px;border-radius:8px;font-weight:bold;cursor:pointer}
+button.active,.primary{background:var(--red);border-color:var(--red);color:white}
+main{padding:15px;max-width:850px;margin:auto}
+.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid #303030;border-radius:13px;padding:16px;margin:12px 0}
+h2{font-size:20px;color:var(--red);margin-top:5px}
+h3{font-size:15px;margin-bottom:8px}
+p,.muted{color:#aaa;line-height:1.5;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#222;padding:14px;border-radius:10px}
+.stat b{display:block;color:var(--red);font-size:20px;margin-bottom:5px}
+label{display:block;font-size:13px;color:#ddd;margin:13px 0 6px}
+input,select{width:100%;padding:12px;background:#0c0c0c;border:1px solid #444;color:white;border-radius:8px}
+input[type=range]{padding:0;accent-color:var(--red)}
+.value{color:var(--red);float:right;font-weight:bold}
+.scope-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.action-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.weapon{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.check{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #333}
+.check input{width:auto;accent-color:var(--red)}
+footer{text-align:center;padding:25px;color:#777;font-size:12px}
+small{color:#888}
+@media(max-width:430px){main{padding:10px}.grid{gap:8px}.card{padding:13px}header h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+<h1>APEX GAMING TOOL</h1>
+<p>BGMI COMPANION • IPHONE 11 • 4 FINGER CLAW</p>
+</header>
 
-Features:
+<nav>
+<button class="active" data-page="home">HOME</button>
+<button data-page="sensitivity">SENSITIVITY</button>
+<button data-page="weapons">WEAPONS</button>
+<button data-page="hud">HUD GUIDE</button>
+<button data-page="training">TRAINING</button>
+</nav>
 
-1. Premium black and red gaming interface.
-2. Gyroscope sensitivity calculator.
-3. Scope-wise sensitivity settings.
-4. M416, AKM, UMP45, SCAR-L weapon profiles.
-5. Custom 4-finger HUD guide.
-6. Recoil control training checklist.
-7. Save user settings using localStorage.
-8. Reset and copy sensitivity profiles.
-9. Fully responsive iPhone layout.
+<main>
+<section id="home" class="page active">
+<div class="card">
+<h2>Welcome to APEX</h2>
+<p>Your personal BGMI sensitivity and practice companion. Settings are suggestions, not guaranteed results. Adjust them to your comfort.</p>
+<div class="grid">
+<div class="stat"><b>iPhone 11</b><small>Device profile</small></div>
+<div class="stat"><b>4 Finger</b><small>Control layout</small></div>
+<div class="stat"><b>Full Gyro</b><small>Gyroscope mode</small></div>
+<div class="stat"><b>Training</b><small>Practice focus</small></div>
+</div>
+</div>
+<div class="card">
+<h2>Quick Start</h2>
+<p>1. Open Sensitivity and adjust your scope values.</p>
+<p>2. Choose a weapon profile for reference.</p>
+<p>3. Follow the HUD guide and training checklist.</p>
+<p>4. Save your settings on this device.</p>
+</div>
+<div class="card">
+<h2>Important</h2>
+<p>This is an independent companion tool. It does not connect to BGMI, change game files, or provide cheats.</p>
+</div>
+</section>
 
-Make every button functional. Use clean, complete code in index.html. Do not use external APIs or modify BGMI game files. Do not claim to provide actual zero-recoil cheats.
+<section id="sensitivity" class="page">
+<div class="card">
+<h2>Gyroscope Calculator</h2>
+<p>Choose a comfort level to get a suggested starting point.</p>
+<label>Play style</label>
+<select id="style">
+<option value="0.85">Stable control</option>
+<option value="1">Balanced</option>
+<option value="1.12">Fast movement</option>
+</select>
+<label>Base sensitivity <span class="value" id="baseVal">300</span></label>
+<input id="base" type="range" min="100" max="400" value="300">
+<button class="primary" onclick="calculate()">Calculate suggestions</button>
+<p id="calcResult">Choose your settings and calculate.</p>
+</div>
+
+<div class="card">
+<h2>Scope-wise Sensitivity</h2>
+<p>These are editable starting suggestions for full gyroscope. Fine-tune in Training Ground.</p>
+<div id="scopeFields"></div>
+<div class="action-row">
+<button class="primary" onclick="saveSettings()">SAVE SETTINGS</button>
+<button onclick="copySettings()">COPY PROFILE</button>
+<button onclick="resetSettings()">RESET</button>
+</div>
+<p id="status"></p>
+</div>
+</section>
+
+<section id="weapons" class="page">
+<div class="card">
+<h2>Weapon Profiles</h2>
+<p>Practice references for common BGMI weapons. These are not automatic recoil controls.</p>
+<div class="card weapon"><div><h3>M416</h3><small>Practice: controlled bursts</small></div><button onclick="weaponTip('M416')">VIEW</button></div>
+<div class="card weapon"><div><h3>AKM</h3><small>Practice: short bursts</small></div><button onclick="weaponTip('AKM')">VIEW</button></div>
+<div class="card weapon"><div><h3>UMP45</h3><small>Practice: tracking</small></div><button onclick="weaponTip('UMP45')">VIEW</button></div>
+<div class="card weapon"><div><h3>SCAR-L</h3><small>Practice: steady aim</small></div><button onclick="weaponTip('SCAR-L')">VIEW</button></div>
+<p id="weaponInfo">Select a weapon to see its practice tip.</p>
+</div>
+</section>
+
+<section id="hud" class="page">
+<div class="card">
+<h2>4 Finger Claw HUD Guide</h2>
+<p>Suggested control roles. Adjust button positions and sizes to your hand comfort.</p>
+<div class="grid">
+<div class="stat"><b>Left Index</b><small>Fire button</small></div>
+<div class="stat"><b>Right Index</b><small>Scope / peek</small></div>
+<div class="stat"><b>Left Thumb</b><small>Movement joystick</small></div>
+<div class="stat"><b>Right Thumb</b><small>Aim / camera</small></div>
+</div>
+<p>Keep important buttons reachable. Practice movement, aiming and firing together before using the layout in matches.</p>
+</div>
+</section>
+
+<section id="training" class="page">
+<div class="card">
+<h2>Recoil Control Training</h2>
+<p>Tick each activity after completing it. Your progress is saved on this device.</p>
+<div id="checklist"></div>
+<p id="progress">0 of 6 completed</p>
+<button onclick="resetTraining()">RESET CHECKLIST</button>
+</div>
+<div class="card">
+<h2>Practice Routine</h2>
+<p>• 5 minutes: warm-up and aim tracking.</p>
+<p>• 10 minutes: spray control at different distances.</p>
+<p>• 5 minutes: moving target practice.</p>
+<p>• 5 minutes: review accuracy and comfort.</p>
+</div>
+</section>
+</main>
+<footer>APEX GAMING TOOL • Independent BGMI companion</footer>
+
+<script>
+const defaults={
+"Camera": [120,50,35,25,20,15],
+"ADS": [100,45,30,25,20,15],
+"Gyroscope": [300,300,250,200,150,100],
+"ADS Gyroscope": [300,300,250,200,150,100]
+};
+const scopes=["TPP No Scope","FPP No Scope","Red Dot / Holo","2x Scope","3x Scope","4x Scope"];
+let settings=JSON.parse(JSON.stringify(defaults));
+const saved=localStorage.getItem("apexSettings");
+if(saved){try{settings=JSON.parse(saved)}catch(e){}}
+
+function renderScopes(){
+const root=document.getElementById("scopeFields");
+root.innerHTML="";
+Object.keys(settings).forEach(group=>{
+const card=document.createElement("div");
+card.className="card";
+card.innerHTML="<h3>"+group+"</h3>";
+scopes.forEach((scope,i)=>{
+const wrap=document.createElement("div");
+const id=group.replaceAll(" ","_")+i;
+wrap.innerHTML='<label for="'+id+'">'+scope+' <span class="value" id="'+id+'v">'+settings[group][i]+'%</span></label><input id="'+id+'" type="range" min="0" max="400" value="'+settings[group][i]+'">';
+wrap.querySelector("input").addEventListener("input",e=>{
+settings[group][i]=Number(e.target.value);
+document.getElementById(id+"v").textContent=e.target.value+"%";
+});
+card.appendChild(wrap);
+});
+root.appendChild(card);
+});
+}
+renderScopes();
+
+document.getElementById("base").addEventListener("input",e=>{
+document.getElementById("baseVal").textContent=e.target.value;
+});
+function calculate(){
+const base=Number(document.getElementById("base").value);
+const factor=Number(document.getElementById("style").value);
+const result=Math.round(base*factor);
+document.getElementById("calcResult").textContent="Suggested starting gyro value: "+result+"%. Test and adjust it in Training Ground.";
+}
+function saveSettings(){
+localStorage.setItem("apexSettings",JSON.stringify(settings));
+document.getElementById("status").textContent="Settings saved on this device!";
+}
+function copySettings(){
+const text=Object.entries(settings).map(([k,v])=>k+"\n"+scopes.map((s,i)=>s+": "+v[i]).join("\n")).join("\n\n");
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(()=>document.getElementById("status").textContent="Profile copied!");
+}else{
+document.getElementById("status").textContent="Clipboard unavailable. Try opening the site in Safari.";
+}
+}
+function resetSettings(){
+settings=JSON.parse(JSON.stringify(defaults));
+localStorage.removeItem("apexSettings");
+renderScopes();
+document.getElementById("status").textContent="Default values restored.";
+}
+function weaponTip(name){
+const tips={
+"M416":"Use a comfortable sensitivity. Practice full sprays at 10m, 30m and 50m. Pull down smoothly.",
+"AKM":"Try short bursts first. Focus on timing and controlling vertical recoil.",
+"UMP45":"Practice tracking moving targets while keeping your crosshair steady.",
+"SCAR-L":"Start with short sprays, then gradually increase spray duration as control improves."
+};
+document.getElementById("weaponInfo").textContent=name+": "+tips[name];
+}
+const tasks=["Warm up in Training Ground","Practice Red Dot spray","Practice 3x scope spray","Practice 4x scope spray","Track moving targets","Review aim and control"];
+function renderChecklist(){
+const root=document.getElementById("checklist");
+root.innerHTML="";
+const done=JSON.parse(localStorage.getItem("apexTraining")||"[]");
+tasks.forEach((task,i)=>{
+const label=document.createElement("label");
+label.className="check";
+const box=document.createElement("input");
+box.type="checkbox";box.checked=done.includes(i);
+box.addEventListener("change",()=>{
+let current=JSON.parse(localStorage.getItem("apexTraining")||"[]");
+current=box.checked?[...current,i]:current.filter(x=>x!==i);
+localStorage.setItem("apexTraining",JSON.stringify(current));
+updateProgress();
+});
+label.append(box,document.createTextNode(task));
+root.appendChild(label);
+});
+updateProgress();
+}
+function updateProgress(){
+const done=JSON.parse(localStorage.getItem("apexTraining")||"[]");
+document.getElementById("progress").textContent=done.length+" of "+tasks.length+" completed";
+}
+function resetTraining(){
+localStorage.removeItem("apexTraining");
+renderChecklist();
+}
+document.querySelectorAll("nav button").forEach(btn=>{
+btn.addEventListener("click",()=>{
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+btn.classList.add("active");
+document.getElementById(btn.dataset.page).classList.add("active");
+});
+});
+renderChecklist();
+</script>
+</body>
+</html>
+
